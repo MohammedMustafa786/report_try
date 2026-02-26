@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  streamlit:
+    build: .
+    container_name: hr-chatbot-ui
+    ports:
+      - "8501:8501"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-text-embedding-3-small}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+      - VECTOR_STORE_TYPE=${VECTOR_STORE_TYPE:-faiss}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    command: streamlit run src/app.py --server.address=0.0.0.0
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: hr-chatbot-api
+    ports:
+      - "5000:5000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-text-embedding-3-small}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+      - VECTOR_STORE_TYPE=${VECTOR_STORE_TYPE:-faiss}
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5000
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    command: python src/api.py
+    restart: unless-stopped
